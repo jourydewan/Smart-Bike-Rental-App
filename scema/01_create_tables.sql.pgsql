@@ -121,5 +121,13 @@ SELECT * FROM trips;
 SELECT * FROM reports;
 
 
+DELETE FROM users;
+DELETE FROM admins;
+DELETE FROM owners;
+DELETE FROM bikes;
+DELETE FROM "payment_methods";
+DELETE FROM trips;
+DELETE FROM reports;
 
-
+ALTER TABLE users
+ADD COLUMN "password_hash" TEXT NOT NULL;

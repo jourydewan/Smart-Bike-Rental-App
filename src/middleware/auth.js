@@ -22,4 +22,6 @@ const authorize = (...roles) => (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, authorize };
+const requireRole = authorize;
+
+module.exports = { authenticate, authorize, requireRole };
