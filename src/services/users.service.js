@@ -42,6 +42,9 @@ async function registerUser({ fullName, email, password, phone, student_id }) {
 
   // 4. Sign a JWT matching the payload structure expected by your `authenticate` middleware
   const token = jwt.sign(
+    // FIX (Sprint 2): was { sub: user.id, role: user.role } — neither field exists on the users table,
+    // so the token had sub = undefined and failed on protected routes. Now uses the real primary key.
+    // role 'rider' lets authorize()/requireRole() work later (admins/owners in future sprints).
     { sub: user.student_id, role: 'rider' },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
@@ -62,6 +65,7 @@ async function loginUserData({ email, password }) {
   }
 
   const result = await pool.query(
+    // FIX (Sprint 2): "verified" added to the SELECT so it can be put in the token
     `SELECT "student_id", "name", "email", "phone", "verified", "password_hash"
      FROM users
      WHERE "email" = $1`,
@@ -95,6 +99,8 @@ async function loginUserData({ email, password }) {
   };
 
   const token = jwt.sign(
+    // FIX (Sprint 2): added role so login tokens match register tokens,
+    // and read "verified" from userRecord (user object didn't contain it, so it was always false).
     { sub: user.student_id, role: 'rider', verified: Boolean(userRecord.verified) },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
