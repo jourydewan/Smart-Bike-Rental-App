@@ -42,7 +42,7 @@ async function registerUser({ fullName, email, password, phone, student_id }) {
 
   // 4. Sign a JWT matching the payload structure expected by your `authenticate` middleware
   const token = jwt.sign(
-    { sub: user.id, role: user.role },
+    { sub: user.student_id, role: 'rider' },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
@@ -62,7 +62,7 @@ async function loginUserData({ email, password }) {
   }
 
   const result = await pool.query(
-    `SELECT "student_id", "name", "email", "phone", "password_hash"
+    `SELECT "student_id", "name", "email", "phone", "verified", "password_hash"
      FROM users
      WHERE "email" = $1`,
     [normalizedEmail]
@@ -95,7 +95,7 @@ async function loginUserData({ email, password }) {
   };
 
   const token = jwt.sign(
-    { sub: user.student_id, verified: Boolean(user.verified) },
+    { sub: user.student_id, role: 'rider', verified: Boolean(userRecord.verified) },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
